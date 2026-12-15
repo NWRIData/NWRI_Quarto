@@ -8,3 +8,27 @@
 **/*.quarto_ipynb
 .positai
 .DS_Store
+
+# Raw student-level data and CI scratch space: never commit
+temp/
+**/dropbox_data/
+**/data/dropbox/
+
+# Pipeline outputs: rebuilt from Dropbox on every GitHub Actions run, never committed
+reports/Eligiblity_table_2526/data/
+reports/Eligiblity_table_2526/nonmatch_data/
+reports/Eligiblity_table_2526/heatmapdataweekly/
+reports/Eligiblity_table_2526/last_processed/
+reports/heatmap_districts/heatmapdata/
+reports/heatmap_districts/heatmapdataweekly/
+reports/heatmap_districts/reactable_element/
+reports/heatmap_districts/weekly_legend/
+reports/heatmap_districts/last_processed/
+# Leftover nested copies from the old artifact-merge steps
+reports/Eligiblity_table_2526/Eligiblity_table_2526/
+reports/heatmap_districts/Eligiblity_table_2526/
+reports/heatmap_districts/heatmap_districts/
+reports/heatmap_districts/data/*.csv
+# Rendered by CI and deployed straight to Pages
+docs/reports/Eligiblity_table_2526/Eligibility_table.html
+docs/reports/heatmap_districts/Heat_map_enroll.html

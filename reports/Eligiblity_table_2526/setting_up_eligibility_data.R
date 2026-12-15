@@ -12,33 +12,34 @@ dates <- as.Date(gsub(".*_(\\d{8})\\.csv", "\\1", file_list), format = "%Y%m%d")
 
 #identify most recent file
 latest_file <- file_list[which.max(dates)]
+if (length(latest_file) == 0) stop("No enrollment CSV found in dropbox_data/")
 
-#now load the most recent file
-file_list_mostrecent<-list.files(here("reports", "Eligiblity_table_2526","last_processed"))
+# Output folders are gitignored and rebuilt on every run, so make sure they exist
+for (d in c("data", "nonmatch_data", "heatmapdataweekly")) {
+  dir.create(here("reports", "Eligiblity_table_2526", d), showWarnings = FALSE, recursive = TRUE)
+}
 
-mostrecentrecorded <- readRDS(
-  here("reports", "Eligiblity_table_2526", "last_processed", "latest_processed_file.rds")
-)
-
-cat("Latest file that was processed:", mostrecentrecorded, "\n")
-cat("Latest file downloaded from dropbox", latest_file, "\n")
-
-if(mostrecentrecorded == latest_file){
-  cat("File names match, ending script early")
-  quit(save = "no")
-}else{
-  cat("File names don't match, running script")
+# Pick the newest reference file for a prefix, using the MMDDYYYY date in its name
+# (e.g. nwri_all_table_07082026.rds), so new base files are picked up without code edits
+latest_base_file <- function(dir, prefix) {
+  f <- list.files(dir, pattern = paste0("^", prefix, "_?\\d{8}\\.rds$"), full.names = TRUE)
+  if (length(f) == 0) stop("No ", prefix, " file found in ", dir)
+  d <- as.Date(sub(".*?(\\d{8})\\.rds$", "\\1", basename(f)), format = "%m%d%Y")
+  chosen <- f[which.max(d)]
+  cat("Using base file:", basename(chosen), "\n")
+  chosen
 }
 
 #read in files
 
 cat("Reading data from:", latest_file, "\n")
 nwri_enrolled <- read.csv(here("reports", "Eligiblity_table_2526", "dropbox_data",latest_file),, na.strings = c("NA", ""))
-dataapp <- read.csv(here("reports", "Eligiblity_table_2526", "dropbox_data",latest_file),, na.strings = c("NA", ""))
+dataapp <- nwri_enrolled  # same file; keep an untouched copy for the weekly heatmap below
 
-nwri_all<-readRDS("reports/Eligiblity_table_2526/base_data/nwri_all_table_07082026.rds")
-nwri_eligible<-readRDS("reports/Eligiblity_table_2526/base_data/nwri_eligible_table_07082026.rds")
-MSID<-readRDS("reports/Eligiblity_table_2526/base_data/MSID_10072025.rds")
+base_dir <- here("reports", "Eligiblity_table_2526", "base_data")
+nwri_all<-readRDS(latest_base_file(base_dir, "nwri_all_table"))
+nwri_eligible<-readRDS(latest_base_file(base_dir, "nwri_eligible_table"))
+MSID<-readRDS(latest_base_file(base_dir, "MSID"))
 
 #run the code below if you want to remove the unmatched people
 
@@ -51,10 +52,8 @@ nwri_enrolled <- nwri_enrolled %>%
 #UCP and KIPP and MATER schools will be considered NA because they don't seem to be stuck to one specific district
 #the above has about 31 students so minimal data loss
 
-nwri_enrolled %>%
-  filter(is.na(MappedDOESchool)) %>%
-  mutate(DistrictName = str_to_upper(DistrictName)) %>%
-  filter(DistrictName %in% c("UCP","KIPP","MATER"))
+# (Removed a bare expression here that printed student rows to the CI log, which is public.
+#  To inspect UCP/KIPP/MATER rows, run it interactively on your own machine.)
 
 lost_kids<-nwri_enrolled %>%
   filter(is.na(MappedDOESchool)) %>%
@@ -117,7 +116,6 @@ df<-all_students %>%
 
 
 saveRDS(df, file =here("reports","Eligiblity_table_2526", "data",paste0("final_table",date,".rds")))
-saveRDS(df, file =here("reports","enrollment_progress", "data",paste0("final_table",date,".rds")))
 saveRDS(lost_kids_data, file =here("reports","Eligiblity_table_2526", "nonmatch_data",paste0("non_match_district",date,".rds")))
 
 
@@ -167,7 +165,3 @@ enroll_heat_week1 <- enroll_heat_week %>%
   ) 
 
 saveRDS(enroll_heat_week1, file =here("reports","Eligiblity_table_2526", "heatmapdataweekly",paste0("heat_mapweekly",date,".rds")))
-
-#save the most recent filename as RDS
-saveRDS(latest_file,
-        here("reports", "Eligiblity_table_2526", "last_processed", "latest_processed_file.rds"))

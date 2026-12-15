@@ -81,9 +81,9 @@ ROI_plot<-orangesquare %>%
 
 ## Takeaways
 
--   For grades 3-5, higher NWRI enrollment percentage by school correlates significantly with higher FAST ELA scores (PM2, Grades 3-5, 2024-25).
+- For grades 3-5, higher NWRI enrollment percentage by school correlates significantly with higher FAST ELA scores (PM2, Grades 3-5, 2024-25).
 
--   This correlation is strongest for schools with higher proportions of economically disadvantaged students. Those schools also have higher than average eligibility and lower than average enrollment numbers (across Grades K-5).
+- This correlation is strongest for schools with higher proportions of economically disadvantaged students. Those schools also have higher than average eligibility and lower than average enrollment numbers (across Grades K-5).
 
 ### *MAIN POINTS: Eligibility, Enrollment, and Economic Disadvantage across schools for Grades K through 5*
 

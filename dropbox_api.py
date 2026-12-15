@@ -1,42 +1,51 @@
 # dropbox_api.py
+#
+# Downloads the most recent enrollment CSV from Dropbox into each report's
+# dropbox_data/ folder. Those folders are gitignored: the file exists only on
+# the machine running the pipeline and is never committed.
+#
+# Credentials come from environment variables (GitHub Actions secrets in CI).
+# Never write credential values into this file.
 
 import os
+import sys
+
 import dropbox
-from datetime import datetime
 
-# Set your credentials (ideally use GitHub secrets)
-DROPBOX_REFRESH_TOKEN = "mWzxICjMxBUAAAAAAAAAAdKPMzxFnLqIVnJA5W77OGLc1mO6_6pnmXxfRQIy1S4b"
-DROPBOX_APP_KEY = "7irn2mcwov0dslk"
-DROPBOX_APP_SECRET = "hj13ag9wj44pah6"
+REQUIRED_VARS = ["DROPBOX_APP_KEY", "DROPBOX_APP_SECRET", "DROPBOX_REFRESH_TOKEN"]
+missing = [v for v in REQUIRED_VARS if not os.environ.get(v)]
+if missing:
+    sys.exit(f"Missing environment variable(s): {', '.join(missing)}. "
+             "Set them as GitHub Actions secrets (or export them locally).")
 
-# Authenticate
+DROPBOX_FOLDER = "/Enrollment Data"
+TARGET_DIRS = [
+    "reports/Eligiblity_table_2526/dropbox_data",
+    "reports/heatmap_districts/dropbox_data",
+]
+
 dbx = dropbox.Dropbox(
-    oauth2_access_token=None,
-    oauth2_refresh_token=DROPBOX_REFRESH_TOKEN,
-    app_key=DROPBOX_APP_KEY,
-    app_secret=DROPBOX_APP_SECRET
+    oauth2_refresh_token=os.environ["DROPBOX_REFRESH_TOKEN"],
+    app_key=os.environ["DROPBOX_APP_KEY"],
+    app_secret=os.environ["DROPBOX_APP_SECRET"],
 )
 
-# List files in folder
-res = dbx.files_list_folder("/Enrollment Data")
-files = [entry for entry in res.entries if hasattr(entry, "server_modified")]
+# List every file in the folder (follow pagination for large folders)
+res = dbx.files_list_folder(DROPBOX_FOLDER)
+entries = list(res.entries)
+while res.has_more:
+    res = dbx.files_list_folder_continue(res.cursor)
+    entries.extend(res.entries)
 
+files = [e for e in entries
+         if isinstance(e, dropbox.files.FileMetadata) and e.name.lower().endswith(".csv")]
 if not files:
-    raise Exception("No files found in /Enrollment Data.")
+    sys.exit(f"No CSV files found in {DROPBOX_FOLDER}.")
 
-# Sort by server_modified time
-files.sort(key=lambda x: x.server_modified, reverse=True)
-latest = files[0]
+latest = max(files, key=lambda f: f.server_modified)
 
+for d in TARGET_DIRS:
+    os.makedirs(d, exist_ok=True)
+    dbx.files_download_to_file(os.path.join(d, latest.name), latest.path_display)
 
-# Create output dir and download
-os.makedirs("reports/Eligiblity_table_2526/dropbox_data/", exist_ok=True)
-local_path_eligiblitytable = os.path.join("reports/Eligiblity_table_2526/dropbox_data/", latest.name)
-os.makedirs("reports/heatmap_districts/dropbox_data/", exist_ok=True)
-local_path_heat = os.path.join("reports/heatmap_districts/dropbox_data/", latest.name)
-
-dbx.files_download_to_file(local_path_eligiblitytable, latest.path_display)
-dbx.files_download_to_file(local_path_heat, latest.path_display)
-
-
-print(f"Downloaded {latest.name} to both report folders")
+print(f"Downloaded {latest.name} to: {', '.join(TARGET_DIRS)}")

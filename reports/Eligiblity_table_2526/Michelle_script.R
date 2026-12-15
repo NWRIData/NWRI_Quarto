@@ -22,7 +22,6 @@ get_latest_rds <- function(dir_path, verbose = TRUE) {
 Gradeleveltabs<-get_latest_rds("data/")
 enroll_heat_week <- get_latest_rds("heatmapdataweekly/")
 nonmatch_data<-get_latest_rds("nonmatch_data/")
-app_data<-readRDS("data/app_data.rds")
 
 #make a list of schools under average enrollment but over average eligibility
 #change any NAs for enrollment or eligible numbers to 0 and

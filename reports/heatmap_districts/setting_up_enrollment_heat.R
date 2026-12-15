@@ -12,25 +12,15 @@ dates <- as.Date(gsub(".*_(\\d{8})\\.csv", "\\1", file_list), format = "%Y%m%d")
 
 #identify most recent file
 latest_file <- file_list[which.max(dates)]
+if (length(latest_file) == 0) stop("No enrollment CSV found in dropbox_data/")
 
-#now load the most recent file
-file_list_mostrecent<-list.files(here("reports", "heatmap_districts","last_processed"))
-
-mostrecentrecorded <- readRDS(
-  here("reports", "heatmap_districts", "last_processed", "latest_processed_file.rds")
-)
-
-cat("Latest file that was processed:", mostrecentrecorded, "\n")
-cat("Latest file downloaded from dropbox", latest_file, "\n")
-
-if(mostrecentrecorded == latest_file){
-  cat("File names match, ending script early")
-  quit(save = "no")
-}else{
-  cat("File names don't match, running script")
+# Output folders are gitignored and rebuilt on every run, so make sure they exist
+for (d in c("heatmapdata", "heatmapdataweekly", "reactable_element", "weekly_legend")) {
+  dir.create(here("reports", "heatmap_districts", d), showWarnings = FALSE, recursive = TRUE)
 }
 
 #read in files
+cat("Reading data from:", latest_file, "\n")
 dataapp <- read.csv(here("reports", "heatmap_districts", "dropbox_data",latest_file))
 MSID<-readRDS("reports/heatmap_districts/data/MSID_08112025.rds")
 cat("Reading file from:", "reports/heatmap_districts/data/MSID_08112025.rds", "\n")
@@ -178,11 +168,7 @@ legendweekly<-dataapp %>%
   filter(!duplicated(n))
 
 saveRDS(enroll_heat_week1, file =here("reports","heatmap_districts", "heatmapdataweekly",paste0("heat_mapweekly",date,".rds")))
-saveRDS(enroll_heat_week1, file =here("reports","Eligiblity_table_2526", "heatmapdataweekly",paste0("heat_mapweekly",date,".rds")))
+# (The eligibility table builds its own weekly heatmap in setting_up_eligibility_data.R)
 
 saveRDS(objectlist, file =here("reports","heatmap_districts", "reactable_element",paste0("coldefweekly",date,".rds")))
 saveRDS(legendweekly, file =here("reports","heatmap_districts", "weekly_legend",paste0("legendweekly",date,".rds")))
-
-#save the most recent filename as RDS
-saveRDS(latest_file,
-        here("reports", "heatmap_districts", "last_processed", "latest_processed_file.rds"))
