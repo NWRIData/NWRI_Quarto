@@ -74,6 +74,7 @@ jobs:
             any::htmlwidgets
             any::htmltools
             any::reactable
+            github::timelyportfolio/dataui
             github::kcuilla/reactablefmtr
 
       - uses: quarto-dev/quarto-actions/setup@v2
