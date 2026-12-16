@@ -3,8 +3,6 @@ dataapp<-read.csv("reports/heatmap_districts/dropbox_data/enrollments_20250825.c
 
 MSID<-readRDS("reports/heatmap_districts/data/MSID_08112025.rds")
 
-
-#load libraries
 library(lubridate)
 library(dplyr)
 library(tidyr)
@@ -12,13 +10,8 @@ require(reactable)
 require(reactablefmtr)
 library(wesanderson)
 
-
-#color palette
-# Pick a palette, e.g. Moonrise1 has a nice red/blue/yellow
 wes_cols <- wes_palette("Zissou1", 200, type = "continuous")
 wes_cols2 <- viridis::viridis(n = 200)
-
-
 
 Enrollment_heat<-dataapp %>%
   drop_na(AdmissionDate) %>%
@@ -48,10 +41,9 @@ Enrollment_heat<-dataapp %>%
   ungroup() %>%
   mutate(total = rowSums(across(where(is.numeric))))
 
-# extract just the month columns from your pivoted data
 enroll_month_cols <- Enrollment_heat %>%
-  select(-DISTRICT_NAME) %>%           # drop county
-  select(-total) %>% # drop helper cols if they still exist
+  select(-DISTRICT_NAME) %>%
+  select(-total) %>%
   colnames()
 
 month_order_enroll <- enroll_month_cols[order(as.Date(paste0("01 ", enroll_month_cols), format = "%d %b %Y"))]
@@ -59,8 +51,6 @@ month_order_enroll <- enroll_month_cols[order(as.Date(paste0("01 ", enroll_month
 Enrollment_heat <- Enrollment_heat %>%
   select(DISTRICT_NAME, all_of(month_order_enroll)) %>%
   mutate(total = rowSums(across(all_of(month_order_enroll))))
-
-
 
 reactable(Enrollment_heat,
           theme = slate(centered = T,font_color = "white"),
@@ -106,9 +96,6 @@ reactable(Enrollment_heat,
           )
 )
 
-
-
-
 enroll_heat_week<-dataapp %>%
   drop_na(AdmissionDate) %>%
   drop_na(DistrictID) %>%
@@ -119,7 +106,6 @@ enroll_heat_week<-dataapp %>%
     appdate_week = floor_date(EnrollmentDate, unit = "week"),
     enrolldate_week = floor_date(AdmissionDate, unit = "week")
   ) %>%
-  # weekly labels instead of monthly
   mutate(
     app_week_label = format(appdate_week, "%Y-%m-%d"),
     enroll_week_label = format(enrolldate_week, "%Y-%m-%d")
@@ -136,18 +122,12 @@ enroll_heat_week<-dataapp %>%
   ungroup() %>%
   mutate(total = rowSums(across(where(is.numeric))))
 
-
-
-#now you need a table that also has the numbers
-
-#remove columnnames that are not date
 namedates<-colnames(enroll_heat_week)[-c(1,ncol(enroll_heat_week))]
 names<-format(as.Date(namedates), "%b %Y")
 columns_headers<-data.frame(value =as.Date(namedates) , name = names) %>%
   mutate(name =  as.character(name)) %>%
   group_by(name) |>
   nest()
-
 
 objectlist<-list()
 for (i in 1:length(columns_headers$name)) {
@@ -156,14 +136,12 @@ for (i in 1:length(columns_headers$name)) {
                             columns = as.character(columns_headers$data[[i]][[1]]),
                             headerStyle = list(
                               borderRight = "1px solid white",
-                              background = "black",             # darker header for group
+                              background = "black",
                               color = "white",
                               fontWeight = "bold"
                             ))
   
-
 }
-
 
 reactable(enroll_heat_week,
           theme = slate(centered = T,font_color = "white"),
