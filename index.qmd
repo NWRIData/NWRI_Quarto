@@ -13,7 +13,6 @@ This is the landing page for our data products.
 
 -   [📊 Eligibility & Enrollment Table 2025-26](reports/Eligiblity_table_2526/Eligibility_table.html)
 -   [📊 Enrollment Table 2025-26](reports/heatmap_districts/Heat_map_enroll.html)
--   [📊 Enrollment Tracking 2025-26](reports/enrollment_progress/enrollment_prog.html)
 
 ## Reports
 
@@ -27,6 +26,4 @@ This is the landing page for our data products.
 -   [📑 Regional Partners Family Quarterly Survey Reports 2024-25](regional_quarters.html)
 -   [📑 Regional Partner Annual Survey Report 2024-25](reports/Regional_Partner_annual_survey_report_2425/Regional_Partner_Annual_Report_2425.html)
 
-## Misc:
 
--   [📊 GRAPH! Work in Progress](graphingtrial.html)
